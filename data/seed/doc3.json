@@ -40,54 +40,65 @@
         }
     },
     {
-        "doc_type": "project",
-        "title": "DocuMind",
-        "content": "Abhinav Kurup built DocuMind, an AI-powered document intelligence platform that delivers grounded, citation-backed answers over private document collections. Status: Personal proof-of-concept project.DocuMind implements an Agentic RAG architecture using LangGraph and Pydantic AI to orchestrate query planning, hybrid retrieval, reranking, context assembly, and structured response generation through a stateful workflow.To improve retrieval quality, the system decomposes complex user queries into semantic sub-queries before retrieval. It combines vector search using ChromaDB with BM25 keyword search through Hybrid Retrieval, ensuring both semantic understanding and exact-match recall.Retrieved candidates are deduplicated and reranked using a Cross-Encoder model to maximize relevance before context is passed to the LLM. This significantly improves answer quality compared to traditional vector-only RAG pipelines.Grounded generation is enforced through source-aware prompting, citation guardrails, and schema-validated outputs powered by Pydantic AI. Responses include confidence scores and source citations, improving explainability and reducing hallucinations.The platform also supports multimodal interactions through Speech-to-Text using Faster-Whisper and local Text-to-Speech generation using SpeechT5 and HiFi-GAN, enabling voice-native document question answering.Additional capabilities include tool calling for mathematical reasoning, dynamic model routing across Gemini, Groq, Ollama, and Google models, metadata-aware retrieval, and scalable retrieval pipelines.Stack: FastAPI, LangGraph, Pydantic AI, ChromaDB, Sentence Transformers, BM25, Faster-Whisper, SpeechT5, HiFi-GAN, Python, LLMs.",
-        "metadata": {
-            "project": "DocuMind",
-            "technologies": [
-                "FastAPI",
-                "LangGraph",
-                "Pydantic AI",
-                "ChromaDB",
-                "Sentence Transformers",
-                "Faster-Whisper"
-            ],
-            "concepts": [
-                "Agentic RAG",
-                "Hybrid Retrieval",
-                "Cross-Encoder Reranking",
-                "Query Planning",
-                "Grounded Generation",
-                "LLM Orchestration"
-            ],
-            "skills": [
-                "AI Engineering",
-                "LLM Engineering",
-                "Information Retrieval",
-                "Search Relevance",
-                "Multimodal AI"
-            ],
-            "domains": [
-                "Document Intelligence",
-                "Knowledge Retrieval"
-            ],
-            "keywords": [
-                "agentic rag",
-                "hybrid search",
-                "bm25",
-                "cross-encoder reranking",
-                "query decomposition",
-                "pydantic ai",
-                "tool calling",
-                "speech-to-text",
-                "text-to-speech",
-                "citation-backed answers"
-            ],
-            "production": false,
-            "priority": "high"
-        }
-    },
+    "doc_type": "project",
+    "title": "DocuMind",
+    "content": "Abhinav Kurup built DocuMind, a personal proof-of-concept AI platform delivering grounded, citation-backed answers over private document collections using a stateful Agentic RAG architecture orchestrated via LangGraph and Pydantic AI. To handle query ambiguity and complex queries, a planner classifies query intent and decomposes multi-hop requests into independent semantic sub-queries. To resolve search relevance mismatches, the retrieval pipeline combines sparse BM25 search with dense vector search (using BAAI/bge-m3 embeddings in ChromaDB). To merge parallel sub-query results, Reciprocal Rank Fusion (RRF) is applied. To filter noisy context and reduce hallucinations, documents undergo global Cross-Encoder reranking (using BAAI/bge-reranker-v2-m3) with normalized score fusion (0.7 CE + 0.3 RRF) and relative threshold filtering (retaining chunks with scores >= 60% of the maximum). To prevent LLM context saturation and redundancy, a greedy diversity selector penalizes document/page repetition while rewarding sub-query coverage. This is supported by a coverage validation step that dynamically swaps in missing evidence chunks to guarantee evidence completeness for every sub-query. For tabular data extraction challenges, a specialized on-demand extraction agent formats unstructured tables before final analysis. Grounded generation is enforced using Pydantic AI to yield structured schemas with confidence scores and source citations, integrated with a calculator tool for math operations. System observability is addressed using LangSmith tracing and JSONL audit logging, while automated benchmark validation is managed via RAGAS metrics (correctness, faithfulness, recall, relevancy). Local voice accessibility is handled via faster-whisper (STT) and SpeechT5 (TTS). Stack: Streamlit, LangGraph, Pydantic AI, ChromaDB, BM25, sentence-transformers, BAAI/bge-m3, BAAI/bge-reranker-v2-m3, faster-whisper, SpeechT5, LangSmith, RAGAS, Python.",
+    "metadata": {
+        "project": "DocuMind",
+        "technologies": [
+            "Streamlit",
+            "LangGraph",
+            "Pydantic AI",
+            "ChromaDB",
+            "Sentence Transformers",
+            "Faster-Whisper",
+            "SpeechT5",
+            "LangSmith",
+            "RAGAS"
+        ],
+        "concepts": [
+            "Agentic RAG",
+            "Hybrid Retrieval",
+            "Cross-Encoder Reranking",
+            "Reciprocal Rank Fusion",
+            "Query Planning & Decomposition",
+            "Diversity Selection",
+            "Coverage Validation",
+            "Grounded Generation",
+            "Structured Data Extraction",
+            "RAG Evaluation"
+        ],
+        "skills": [
+            "AI Engineering",
+            "Information Retrieval",
+            "Search Relevance",
+            "Multimodal AI",
+            "RAG Evaluation"
+        ],
+        "domains": [
+            "Document Intelligence",
+            "Knowledge Retrieval"
+        ],
+        "keywords": [
+            "agentic rag",
+            "hybrid search",
+            "bm25",
+            "reciprocal rank fusion",
+            "cross-encoder reranking",
+            "diversity selection",
+            "coverage validation",
+            "query decomposition",
+            "pydantic ai",
+            "extraction agent",
+            "speech-to-text",
+            "text-to-speech",
+            "langsmith tracing",
+            "ragas evaluation"
+        ],
+        "production": false,
+        "priority": "high"
+    }
+},
     {
         "doc_type": "project",
         "title": "E-Beat",
