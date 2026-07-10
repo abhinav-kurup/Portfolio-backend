@@ -7,7 +7,7 @@ from app.core.logging import setup_logging
 logger = setup_logging()
 
 
-def index_document_graph(doc_id: int, db: Connection) -> None:
+def index_document_graph(doc_id: int, db: Connection, cleanup_orphans: bool = True) -> None:
     """
     Builds the knowledge graph relations deterministically from the document's metadata.
     Does not use LLM calls.
@@ -39,7 +39,6 @@ def index_document_graph(doc_id: int, db: Connection) -> None:
         """
         INSERT INTO kg_entities (name, type, doc_id)
         VALUES (?, ?, ?)
-        ON CONFLICT(name, doc_id) DO UPDATE SET type = excluded.type
         RETURNING id
         """,
         [title, doc_type, doc_id],
@@ -76,21 +75,42 @@ def index_document_graph(doc_id: int, db: Connection) -> None:
             if not name:
                 continue
 
-            # Upsert target entity
-            target_cursor = db.execute(
-                """
-                INSERT INTO kg_entities (name, type, doc_id)
-                VALUES (?, ?, ?)
-                ON CONFLICT(name, doc_id) DO UPDATE SET type = excluded.type
-                RETURNING id
-                """,
-                [name, entity_type, doc_id],
-            )
-            target_row = target_cursor.fetchone()
-            if not target_row:
-                continue
+            # Lookup or insert global entity
+            row = db.execute(
+                "SELECT id FROM kg_entities WHERE name = ? AND type = ? AND doc_id IS NULL",
+                [name, entity_type]
+            ).fetchone()
             
-            target_entity_id = target_row["id"]
+            if row:
+                target_entity_id = row["id"]
+            else:
+                try:
+                    target_cursor = db.execute(
+                        """
+                        INSERT INTO kg_entities (name, type, doc_id)
+                        VALUES (?, ?, NULL)
+                        ON CONFLICT(name, type) WHERE doc_id IS NULL DO UPDATE SET type = excluded.type
+                        RETURNING id
+                        """,
+                        [name, entity_type]
+                    )
+                    target_row = target_cursor.fetchone()
+                    if target_row:
+                        target_entity_id = target_row["id"]
+                    else:
+                        continue
+                except Exception as e:
+                    # In case of any concurrent conflict, fallback to lookup
+                    row = db.execute(
+                        "SELECT id FROM kg_entities WHERE name = ? AND type = ? AND doc_id IS NULL",
+                        [name, entity_type]
+                    ).fetchone()
+                    if row:
+                        target_entity_id = row["id"]
+                    else:
+                        logger.error(f"Failed to upsert global entity {name} ({entity_type}): {e}")
+                        continue
+
             entity_count += 1
 
             # Insert relationship link
@@ -102,6 +122,17 @@ def index_document_graph(doc_id: int, db: Connection) -> None:
                 [seed_entity_id, predicate, target_entity_id, doc_id],
             )
             relation_count += 1
+
+    # 5. Clean up any orphaned global entities (doc_id IS NULL)
+    if cleanup_orphans:
+        db.execute(
+            """
+            DELETE FROM kg_entities
+            WHERE doc_id IS NULL
+              AND id NOT IN (SELECT subject_id FROM kg_relations)
+              AND id NOT IN (SELECT object_id FROM kg_relations)
+            """
+        )
 
     db.commit()
     logger.info(
