@@ -13,6 +13,7 @@ class ChatRequest(BaseSchema):
     message: str = Field(..., description="Current user message")
     conversation_id: str | None = Field(default=None)
     history: list[Message] = Field(default_factory=list, description="Recent conversation history")
+    stream: bool = Field(default=False, description="Whether to stream the response")
 
 
 class ChatResponse(BaseSchema):
