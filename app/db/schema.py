@@ -136,8 +136,7 @@ CREATE TABLE IF NOT EXISTS kg_entities (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     name      TEXT NOT NULL,
     type      TEXT,                -- e.g. "PERSON", "PROJECT", "SKILL", "TECHNOLOGY"
-    doc_id    INTEGER REFERENCES documents(id) ON DELETE CASCADE,
-    UNIQUE(name, doc_id)
+    doc_id    INTEGER REFERENCES documents(id) ON DELETE CASCADE
 );
 """
 
@@ -155,6 +154,8 @@ KG_INDICES = """
 CREATE INDEX IF NOT EXISTS idx_kg_relations_subject ON kg_relations(subject_id);
 CREATE INDEX IF NOT EXISTS idx_kg_relations_object  ON kg_relations(object_id);
 CREATE INDEX IF NOT EXISTS idx_kg_entities_name     ON kg_entities(name);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_kg_entities_global ON kg_entities(name, type) WHERE doc_id IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_kg_entities_local ON kg_entities(name, doc_id) WHERE doc_id IS NOT NULL;
 """
 
 SCHEMA_SQL = "\n".join(
