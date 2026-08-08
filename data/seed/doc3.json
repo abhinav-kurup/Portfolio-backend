@@ -42,22 +42,32 @@
     {
     "doc_type": "project",
     "title": "DocuMind",
-    "content": "Abhinav Kurup built DocuMind, a personal proof-of-concept AI platform delivering grounded, citation-backed answers over private document collections using a stateful Agentic RAG architecture orchestrated via LangGraph and Pydantic AI. To handle query ambiguity and complex queries, a planner classifies query intent and decomposes multi-hop requests into independent semantic sub-queries. To resolve search relevance mismatches, the retrieval pipeline combines sparse BM25 search with dense vector search (using BAAI/bge-m3 embeddings in ChromaDB). To merge parallel sub-query results, Reciprocal Rank Fusion (RRF) is applied. To filter noisy context and reduce hallucinations, documents undergo global Cross-Encoder reranking (using BAAI/bge-reranker-v2-m3) with normalized score fusion (0.7 CE + 0.3 RRF) and relative threshold filtering (retaining chunks with scores >= 60% of the maximum). To prevent LLM context saturation and redundancy, a greedy diversity selector penalizes document/page repetition while rewarding sub-query coverage. This is supported by a coverage validation step that dynamically swaps in missing evidence chunks to guarantee evidence completeness for every sub-query. For tabular data extraction challenges, a specialized on-demand extraction agent formats unstructured tables before final analysis. Grounded generation is enforced using Pydantic AI to yield structured schemas with confidence scores and source citations, integrated with a calculator tool for math operations. System observability is addressed using LangSmith tracing and JSONL audit logging, while automated benchmark validation is managed via RAGAS metrics (correctness, faithfulness, recall, relevancy). Local voice accessibility is handled via faster-whisper (STT) and SpeechT5 (TTS). Stack: Streamlit, LangGraph, Pydantic AI, ChromaDB, BM25, sentence-transformers, BAAI/bge-m3, BAAI/bge-reranker-v2-m3, faster-whisper, SpeechT5, LangSmith, RAGAS, Python.",
+    "content": "Abhinav Kurup built DocuMind, a personal proof-of-concept AI platform delivering grounded, citation-backed answers over private document collections using a stateful Agentic RAG architecture orchestrated via LangGraph and Pydantic AI. The system was evolved from a monolithic Streamlit app into a service-oriented architecture: a FastAPI backend handles chat, voice, and document APIs, a Streamlit frontend provides the UI, and PDF ingestion runs asynchronously through a Redis + RQ background worker — keeping long-running LlamaParse jobs off the request path. Ingestion uses LlamaParse for layout-aware PDF-to-Markdown parsing with type-aware chunking (text, table, image blocks), optional Gemini vision for embedded figures, and a persistent document registry with replace-on-reupload and per-filename locking. Live per-PDF upload progress is tracked via structured job state in the UI. To handle query ambiguity and complex queries, a planner classifies query intent and decomposes multi-hop requests into independent semantic sub-queries. To resolve search relevance mismatches, the retrieval pipeline combines sparse BM25 search with dense vector search using BAAI/bge-m3 embeddings in Qdrant with native server-side hybrid fusion (FastEmbed sparse vectors + RRF). To merge parallel sub-query results, Reciprocal Rank Fusion (RRF) is applied. To filter noisy context and reduce hallucinations, documents undergo global Cross-Encoder reranking (using BAAI/bge-reranker-v2-m3) with normalized score fusion (0.7 CE + 0.3 RRF) and relative threshold filtering (retaining chunks with scores >= 60% of the maximum). To prevent LLM context saturation and redundancy, a greedy diversity selector penalizes document/page repetition while rewarding sub-query coverage, supported by a coverage validation step that dynamically swaps in missing evidence chunks. For tabular data extraction challenges, a specialized on-demand extraction agent formats unstructured tables before final analysis. Grounded generation is enforced using Pydantic AI to yield structured schemas with confidence scores and source citations, integrated with a calculator tool for math operations. System observability is addressed using LangSmith tracing (API, worker, and ingestion pipeline) and JSONL audit logging, while automated benchmark validation is managed via RAGAS metrics (correctness, faithfulness, recall, relevancy). Local voice accessibility is handled via faster-whisper (STT) and SpeechT5 (TTS). Stack: FastAPI, Streamlit, LangGraph, Pydantic AI, Qdrant, FastEmbed, Redis, RQ, LlamaParse, BM25, sentence-transformers, BAAI/bge-m3, BAAI/bge-reranker-v2-m3, faster-whisper, SpeechT5, LangSmith, RAGAS, Docker, Python.",
     "metadata": {
         "project": "DocuMind",
         "technologies": [
+            "FastAPI",
             "Streamlit",
             "LangGraph",
             "Pydantic AI",
-            "ChromaDB",
+            "Qdrant",
+            "FastEmbed",
+            "Redis",
+            "RQ",
+            "LlamaParse",
             "Sentence Transformers",
             "Faster-Whisper",
             "SpeechT5",
             "LangSmith",
-            "RAGAS"
+            "RAGAS",
+            "Docker"
         ],
         "concepts": [
             "Agentic RAG",
+            "Service-Oriented Architecture",
+            "Async Job Queue",
+            "Layout-Aware Document Parsing",
+            "Document Registry",
             "Hybrid Retrieval",
             "Cross-Encoder Reranking",
             "Reciprocal Rank Fusion",
@@ -70,8 +80,10 @@
         ],
         "skills": [
             "AI Engineering",
+            "Backend Architecture",
             "Information Retrieval",
             "Search Relevance",
+            "Distributed Task Queues",
             "Multimodal AI",
             "RAG Evaluation"
         ],
@@ -81,6 +93,13 @@
         ],
         "keywords": [
             "agentic rag",
+            "fastapi",
+            "redis queue",
+            "background worker",
+            "llamaparse",
+            "layout parsing",
+            "document registry",
+            "qdrant hybrid search",
             "hybrid search",
             "bm25",
             "reciprocal rank fusion",
